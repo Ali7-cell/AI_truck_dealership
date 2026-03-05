@@ -1,0 +1,164 @@
+PRD — OpenAI SDK Truck Dealership Sales Agent
+1️⃣ Overview
+
+Ye system ek AI-driven sales agent hai jo 4 modified off-road trucks ke liye inbound/outbound calls handle karta hai.
+Agent ka main kaam:
+
+Customer ke questions answer karna
+
+Sales objections handle karna
+
+Test drives schedule karna automatically
+
+Business model:
+
+$1200/month for 1000 minutes
+
+$0.30/minute overage
+
+Expected revenue per dealership: $1,500 – $5,000/month
+
+2️⃣ Goals
+
+Automate sales calls for 4 trucks
+
+Real-time lead qualification
+
+Objection handling via AI
+
+Calendar-based test drive booking
+
+Persistent call & lead data storage
+
+Notify staff about hot leads & booked test drives
+
+3️⃣ Technology Stack
+Function	Tool / Service	Purpose
+Agent brain	OpenAI SDK	Conversation reasoning, tool-calling, stateful memory
+Voice calls	Retell	Call audio, transcription, voice output
+Data storage	Supabase	Leads, trucks, call logs, test drives, objections
+Calendar	Google Calendar	Real-time availability check
+Booking	Calendly	Test drive scheduling
+Notifications	Slack	Internal alerts & escalations
+Backend	Python 3.10+ / FastAPI	Webhooks, API orchestration
+4️⃣ Modules & Responsibilities
+4.1 OpenAI Agent Module
+
+Core agent logic & reasoning
+
+Maintains conversation memory & state
+
+Calls tools to fetch vehicle info, check availability, book test drives, save leads
+
+4.2 Voice Interface Module (Retell)
+
+Converts AI responses to speech
+
+Sends customer speech to agent in real-time
+
+Sends webhook events: call start, utterances, call end
+
+4.3 Data Management Module (Supabase)
+
+Stores: trucks, leads, call transcripts, bookings, objections
+
+Provides API for OpenAI agent callable functions
+
+4.4 Booking Module (Google Calendar + Calendly)
+
+Checks availability in dealership calendars
+
+Books test drives via Calendly or Google Calendar events
+
+4.5 Notifications Module (Slack)
+
+Sends alerts for:
+
+New test drive bookings
+
+Hot leads
+
+Escalations / missed calls
+
+4.6 Backend / Runtime
+
+Webhooks for Retell & Calendly events
+
+API key storage for OpenAI, Retell, Supabase, Google, Slack
+
+Handles secure communication between tools
+
+5️⃣ State Variables
+
+caller_id → Customer phone
+
+vehicle_id → Truck interest
+
+intent → Buying intent
+
+objections_handled → Yes/No
+
+qualification_status → Qualified/Unqualified
+
+availability_checked → Yes/No
+
+booking_status → Booked/Pending
+
+escalation_flag → Yes/No
+
+6️⃣ Tool Functions Agent Will Call
+
+fetch_vehicle_details() → Supabase
+
+qualify_lead() → Supabase
+
+handle_objection() → OpenAI reasoning
+
+check_calendar_availability() → Google Calendar
+
+book_test_drive() → Calendly
+
+save_call_summary() → Supabase
+
+notify_sales_team() → Slack
+
+7️⃣ Process Flow (Step-by-Step)
+
+Customer calls → Retell picks up
+
+Retell → sends speech to OpenAI agent
+
+OpenAI agent → generates response / decides next step
+
+Response → Retell → spoken to customer
+
+Lead info / objections → saved in Supabase
+
+Availability checked → Google Calendar + Calendly
+
+Booking confirmed → Supabase update + Slack notification
+
+Call ends → full transcript saved, memory updated
+
+Customer Call
+     │
+     ▼
+  Retell (Voice)
+     │  [Transcription]
+     ▼
+OpenAI SDK Agent ────────────────┐
+     │                          │
+     │ Calls Tools               │
+     ▼                          │
+  Supabase ← fetch/save         │
+     │                          │
+  Google Calendar / Calendly ← check/book
+     │
+     ▼
+  Retell (Speak Response)
+     │
+     ▼
+Customer Hears Response
+     │
+     ▼
+Slack Notifications ────────────┘
